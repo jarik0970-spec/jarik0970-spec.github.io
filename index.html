@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Доставка цветов Солигорск — ОПТЦВЕТСТОР</title>
-<meta name="description" content="Доставка цветов Солигорск: готовые букеты, цветы поштучно и свой букет в сети магазинов ОПТЦВЕТСТОР. Закажите онлайн, доставим в удобное время.">
+<meta name="claude:search" content="Интернет-магазин цветов ОПТЦВЕТСТОР, доставка цветов в Солигорске. Каталог срезки по прайсу с ценами и фото, поиск и категории, конструктор своего букета, корзина и оформление заказа с доставкой или самовывозом. Светлый и тёмный вид, похож на оптовый цветочный каталог.">
+<meta name="description" content="Доставка цветов Солигорск: розы, хризантемы, зелень и экзотика поштучно, свой букет в ОПТЦВЕТСТОР. Закажите онлайн, доставим в удобное время.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#fff8f6;--fg:#2b1f24;--mut:#7a6a70;--card:#fff;--line:#f0dcdc;--acc:#c2185b;--acc2:#8e1246;--soft:#fde7ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -50,7 +51,7 @@ footer{text-align:center;color:var(--mut);padding:24px 18px;border-top:1px solid
 
 <div class="hero" id="top">
 <h1>Доставка цветов в Солигорске</h1>
-<p>Цветы для любого повода. Сеть магазинов «ОПТЦВЕТСТОР»: готовые букеты, цветы поштучно и конструктор вашего собственного букета. Доставим в удобное время.</p>
+<p>Цветы для любого повода. «ОПТЦВЕТСТОР»: розы, хризантемы, зелень и экзотика поштучно, а также конструктор вашего собственного букета. Доставим в удобное время.</p>
 <button onclick="location.hash='#flowers'">Выбрать цветы</button>
 </div>
 
@@ -114,7 +115,9 @@ let cart=store.get('oc_cart',[]);let cu={};
 
 const e=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fq={};let fS={q:'',cat:'',n:24};
-const imgH=(i)=>i[4]?`<img src="${e(PFX+i[4])}" alt="${e(i[2])}" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:140px;object-fit:cover;border-radius:8px" onerror="this.replaceWith('🌸')">`:'🌸';
+const ICO={'Роза KE':'🌹','Импортная роза':'🌹','Зелень':'🌿','Пихта нобилис':'🌲','Хризантемы':'🌼','Хризантемы 1':'🌼','Экзотика':'🌺','Импорт':'💐','Срезка':'💐'};
+const ico=i=>{const n=i[2].toLowerCase();return n.includes('тюльпан')?'🌷':/подсолнух|гелиантус/.test(n)?'🌻':/лаванд/.test(n)?'🪻':n.includes('пион')?'🌸':/орхиде/.test(n)?'🪷':/эвкалипт|пинус|аспидистра|бамбук|фисташка/.test(n)?'🌿':(ICO[i[1]]||'💐')};
+const imgH=(i)=>i[4]?`<img src="${e(PFX+i[4])}" alt="${e(i[2])}" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:140px;object-fit:cover;border-radius:8px" onerror="this.replaceWith('${ico(i)}')">`:ico(i);
 function cardHtml(i){return `<div class="card"><div class="pic" style="padding:0;overflow:hidden;min-height:140px;display:flex;align-items:center;justify-content:center">${imgH(i)}</div><b>${e(i[2])}${i[5]?' <small>новинка</small>':''}</b><small>${e(i[1])}</small><div class="row"><span class="price">${fmt(i[3])}</span><span class="step"><button class="ghost" onclick="qf('${i[0]}',-1)">−</button><span id="q_${i[0]}">${fq[i[0]]||1}</span><button class="ghost" onclick="qf('${i[0]}',1)">+</button></span></div><button onclick="addFl('${i[0]}')">В корзину</button></div>`}
 function fList(){const q=fS.q.toLowerCase();return ITEMS.filter(i=>(!fS.cat||i[1]===fS.cat)&&(!q||i[2].toLowerCase().includes(q)))}
 function renderFl(){const L=fList();$('flGrid').innerHTML=L.slice(0,fS.n).map(cardHtml).join('')||'<p style="color:var(--mut)">Ничего не найдено</p>';$('flMore').hidden=L.length<=fS.n;$('flCnt').textContent=L.length+' поз.'}
