@@ -84,6 +84,7 @@ footer{text-align:center;color:var(--mut);padding:24px 18px;border-top:1px solid
 <div class="two" style="gap:10px"><label>Дата<input id="oDate" type="date"></label>
 <label>Время<select id="oTime"><option>09:00–12:00</option><option>12:00–15:00</option><option>15:00–18:00</option><option>18:00–21:00</option></select></label></div>
 <label>Комментарий курьеру<textarea id="oNote" rows="2"></textarea></label>
+<p style="font-size:.85rem;color:var(--mut)">Оплата онлайн (ЕРИП или банковская карта): после подтверждения заказа мы пришлём реквизиты или ссылку на оплату.</p>
 <div class="msg" id="oMsg"></div>
 <button id="place" style="margin-top:8px">Оформить заказ</button>
 <div class="ok" id="done" hidden></div></div>
@@ -172,7 +173,8 @@ else{const u=users[id];if(!u||u.h!==h){m.textContent='Неверный логи�
 store.set('oc_session',user);paintUser();$('dlg').close();$('aPw').value=''};
 
 // Заказ
-$('place').onclick=()=>{const m=$('oMsg');m.textContent='';$('done').hidden=true;
+const ORDER_URL='https://optcvetstor-orders.jarik0970.workers.dev/'; // сюда вставьте адрес вашего Cloudflare Worker
+$('place').onclick=async()=>{const m=$('oMsg');m.textContent='';$('done').hidden=true;
 if(!cart.length){m.textContent='Корзина пуста';return}
 if(!user){m.textContent='Для оформления заказа войдите или зарегистрируйтесь';openAuth('up');return}
 const t=totals();const nm=$('oName').value.trim(),ph=$('oPhone').value.trim(),ad=$('oAddr').value.trim();
@@ -180,8 +182,13 @@ if(!nm||!/^\+?[\d\s()\-]{9,18}$/.test(ph)){m.textContent='Укажите имя 
 if(!t.pick&&!ad){m.textContent='Укажите адрес доставки';return}
 if(!$('oDate').value){m.textContent='Выберите дату';return}
 const no='OC-'+Date.now().toString().slice(-6);
-const orders=store.get('oc_orders',[]);orders.push({no,user:user.id,items:cart,total:t.t,pick:t.pick,nm,ph,ad,date:$('oDate').value,time:$('oTime').value,note:$('oNote').value});store.set('oc_orders',orders);
-const d=$('done');d.textContent='Заказ '+no+' оформлен на сумму '+fmt(t.t)+'. '+(t.pick?'Самовывоз':'Доставка')+': '+$('oDate').value+', '+$('oTime').value+'. Мы свяжемся с вами для подтверждения.';d.hidden=false;
+const order={no,user:user.id,items:cart.map(c=>({name:c.name,qty:c.qty,price:c.price,note:c.note})),total:t.t,pick:t.pick,nm,ph,ad,date:$('oDate').value,time:$('oTime').value,note:$('oNote').value};
+const btn=$('place');btn.disabled=true;
+try{if(!ORDER_URL)throw new Error('no url');const r=await fetch(ORDER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});if(!r.ok)throw new Error('http '+r.status)}
+catch(e){m.textContent='Не удалось отправить заказ. Попробуйте ещё раз или свяжитесь с нами по телефону.';btn.disabled=false;return}
+btn.disabled=false;
+const orders=store.get('oc_orders',[]);orders.push(order);store.set('oc_orders',orders);
+const d=$('done');d.textContent='Заказ '+no+' принят на сумму '+fmt(t.t)+'. '+(t.pick?'Самовывоз':'Доставка')+': '+$('oDate').value+', '+$('oTime').value+'. Мы свяжемся с вами для подтверждения и пришлём реквизиты для оплаты (ЕРИП или карта).';d.hidden=false;
 cart=[];saveCart()};
 paintUser();renderCart();cuRender();
 </script>
